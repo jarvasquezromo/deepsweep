@@ -56,4 +56,4 @@ C++ follows the ROS 2 style (Google-based, 100 columns), formatted with `clang-f
 
 ## License
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](LICENSE), except the Stonefish scenarios and meshes in `deepsweep_sim`, which are under [GPL-3.0-or-later](deepsweep_sim/LICENSES/GPL-3.0.txt).
