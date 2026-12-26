@@ -1,7 +1,4 @@
 # DeepSweep development image: ROS 2 + Stonefish + stonefish_ros2.
-#
-# Default distro is Jazzy (Ubuntu 24.04), because stonefish_ros2 does not build on Lyrical yet:
-# it uses ament_target_dependencies and rclcpp::get_logging_directory, which Lyrical removed.
 ARG ROS_DISTRO=jazzy
 FROM ros:${ROS_DISTRO}-ros-base
 
@@ -29,8 +26,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Stonefish (C++ library, installed to /usr/local).
-# Stonefish 1.6 uses std::find_if without including <algorithm>, which newer GCC versions
-# (such as the one in Ubuntu 26.04) reject, so the header is added from the command line.
 RUN git clone https://github.com/patrykcieslak/stonefish.git /tmp/stonefish \
     && if [ -n "${STONEFISH_REF}" ]; then git -C /tmp/stonefish checkout "${STONEFISH_REF}"; fi \
     && cmake -S /tmp/stonefish -B /tmp/stonefish/build -DCMAKE_BUILD_TYPE=Release \
@@ -41,7 +36,6 @@ RUN git clone https://github.com/patrykcieslak/stonefish.git /tmp/stonefish \
     && rm -rf /tmp/stonefish
 
 # stonefish_ros2 in an underlay workspace, so the project workspace only holds our code.
-# Its package.xml asks for "pcl", which is not a rosdep key; pcl_conversions brings PCL in.
 RUN mkdir -p ${UNDERLAY_WS}/src \
     && git clone https://github.com/patrykcieslak/stonefish_ros2.git ${UNDERLAY_WS}/src/stonefish_ros2 \
     && if [ -n "${STONEFISH_ROS2_REF}" ]; then git -C ${UNDERLAY_WS}/src/stonefish_ros2 checkout "${STONEFISH_ROS2_REF}"; fi \
