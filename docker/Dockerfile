@@ -50,11 +50,14 @@ RUN mkdir -p ${UNDERLAY_WS}/src \
 
 # Non-root user with the host's UID/GID, so files written to the mounted repo stay yours.
 # Recent ROS images ship an "ubuntu" user with UID 1000; remove it first.
+# The build, install and log folders must exist here: new Docker volumes copy their owner
+# from the image, and would otherwise belong to root.
 RUN (userdel -r ubuntu 2>/dev/null || true) \
     && (getent group ${USER_GID} >/dev/null || groupadd --gid ${USER_GID} ${USERNAME}) \
     && useradd --uid ${USER_UID} --gid ${USER_GID} --create-home --shell /bin/bash ${USERNAME} \
     && echo "${USERNAME} ALL=(root) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME} \
-    && mkdir -p ${WS}/src && chown -R ${USER_UID}:${USER_GID} ${WS}
+    && mkdir -p ${WS}/src ${WS}/build ${WS}/install ${WS}/log \
+    && chown -R ${USER_UID}:${USER_GID} ${WS}
 
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
