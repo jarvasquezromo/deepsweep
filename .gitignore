@@ -1,0 +1,32 @@
+# colcon
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.ruff_cache/
+
+# Data and media (keep in DATA_DIR, mounted at /data in the container)
+datasets/
+*.bag
+*.db3
+*.mcap
+*.mp4
+*.mkv
+*.pt
+*.onnx
+*.engine
+runs/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Environment
+.env
