@@ -48,7 +48,11 @@ Everything runs in Docker. Follow the [setup guide](docs/setup.md).
 
 ## Code style
 
-C++ follows the ROS 2 style (Google-based, `clang-format`, `clang-tidy`); Python follows PEP 8 via `ruff`. `pre-commit` checks both before each commit.
+C++ follows the ROS 2 style (Google-based, 100 columns), formatted with `clang-format`. Python follows PEP 8 (99 columns, single quotes), linted and formatted with `ruff`.
+
+`pre-commit` runs both on the changed files before each commit, plus basic file checks (whitespace, YAML and XML syntax, merge conflict markers, files over 1 MB). [Install it once](docs/setup.md#5-code-style-checks), then check the whole repository with `pre-commit run --all-files`.
+
+`clang-tidy` is configured in `.clang-tidy` for static analysis of C++. It is not part of `pre-commit`; run it in the `dev` container on the files you change.
 
 ## License
 
