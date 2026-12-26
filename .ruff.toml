@@ -1,0 +1,37 @@
+# Repository-wide Python tooling. Each ROS package keeps its own setup.py / package.xml.
+
+line-length = 99          # ROS 2 Python style
+target-version = "py312"
+extend-exclude = ["build", "install", "log"]
+
+[lint]
+select = [
+  "E", "W",   # pycodestyle (PEP 8)
+  "F",        # pyflakes
+  "I",        # import order
+  "N",        # naming
+  "D",        # docstrings (PEP 257)
+  "B",        # bugbear
+  "UP",       # modern Python
+  "SIM",      # simplifications
+  "Q",        # quotes
+]
+ignore = [
+  "D100",     # module docstring: optional
+  "D104",     # package docstring: optional
+  "D107",     # __init__ docstring: class docstring is enough
+]
+
+[lint.pydocstyle]
+convention = "pep257"
+
+[lint.flake8-quotes]
+inline-quotes = "single"  # ROS 2 Python style
+
+[lint.per-file-ignores]
+"**/test/**" = ["D"]
+"**/setup.py" = ["D"]
+"**/launch/*.py" = ["D103"]
+
+[format]
+quote-style = "single"

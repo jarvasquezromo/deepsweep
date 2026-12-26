@@ -1,0 +1,61 @@
+# Two services sharing one image:
+#   dev  - headless (no GPU). Build, write code, run tests, console-mode physics.
+#   sim  - NVIDIA GPU + X11, for running Stonefish with graphics.
+#
+# Run from this folder:
+#   docker compose build
+#   docker compose run --rm dev            # shell, headless
+#   xhost +local:docker && docker compose run --rm sim   # shell with GPU and display
+
+# Without a name, Compose would call the project "docker", after this folder.
+name: deepsweep
+
+x-common: &common
+  image: deepsweep:${ROS_DISTRO:-lyrical}
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+    args:
+      ROS_DISTRO: ${ROS_DISTRO:-lyrical}
+      USER_UID: ${UID:-1000}
+      USER_GID: ${GID:-1000}
+  network_mode: host
+  ipc: host
+  volumes:
+    - ..:/ws/src/deepsweep
+    - ws_build:/ws/build
+    - ws_install:/ws/install
+    - ws_log:/ws/log
+    - ${DATA_DIR:?set it in docker/.env, see docs/setup.md}:/data
+  stdin_open: true
+  tty: true
+
+services:
+  dev:
+    <<: *common
+
+  sim:
+    <<: *common
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: all
+    volumes:
+      - ..:/ws/src/deepsweep
+      - ws_build:/ws/build
+      - ws_install:/ws/install
+      - ws_log:/ws/log
+      - ${DATA_DIR:?set it in docker/.env, see docs/setup.md}:/data
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  ws_build:
+  ws_install:
+  ws_log:
