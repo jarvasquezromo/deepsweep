@@ -16,7 +16,6 @@ ENV DEBIAN_FRONTEND=noninteractive \
     WS=/ws
 
 # Build tools, Stonefish dependencies and OpenGL/X11 client libraries.
-# The NVIDIA driver itself comes from the host at run time (NVIDIA Container Toolkit).
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential cmake git sudo \
       ros-dev-tools \
@@ -35,7 +34,7 @@ RUN git clone https://github.com/patrykcieslak/stonefish.git /tmp/stonefish \
     && ldconfig \
     && rm -rf /tmp/stonefish
 
-# stonefish_ros2 in an underlay workspace, so the project workspace only holds our code.
+# stonefish_ros2 (underlay workspace).
 RUN mkdir -p ${UNDERLAY_WS}/src \
     && git clone https://github.com/patrykcieslak/stonefish_ros2.git ${UNDERLAY_WS}/src/stonefish_ros2 \
     && if [ -n "${STONEFISH_ROS2_REF}" ]; then git -C ${UNDERLAY_WS}/src/stonefish_ros2 checkout "${STONEFISH_ROS2_REF}"; fi \
@@ -46,10 +45,7 @@ RUN mkdir -p ${UNDERLAY_WS}/src \
     && . /opt/ros/${ROS_DISTRO}/setup.sh \
     && cd ${UNDERLAY_WS} && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
 
-# Non-root user with the host's UID/GID, so files written to the mounted repo stay yours.
-# Recent ROS images ship an "ubuntu" user with UID 1000; remove it first.
-# The build, install and log folders must exist here: new Docker volumes copy their owner
-# from the image, and would otherwise belong to root.
+# Non-root user.
 RUN (userdel -r ubuntu 2>/dev/null || true) \
     && (getent group ${USER_GID} >/dev/null || groupadd --gid ${USER_GID} ${USERNAME}) \
     && useradd --uid ${USER_UID} --gid ${USER_GID} --create-home --shell /bin/bash ${USERNAME} \
