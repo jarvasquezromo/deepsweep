@@ -11,12 +11,12 @@
 name: deepsweep
 
 x-common: &common
-  image: deepsweep:${ROS_DISTRO:-lyrical}
+  image: deepsweep:${ROS_DISTRO:-jazzy}
   build:
     context: ..
     dockerfile: docker/Dockerfile
     args:
-      ROS_DISTRO: ${ROS_DISTRO:-lyrical}
+      ROS_DISTRO: ${ROS_DISTRO:-jazzy}
       USER_UID: ${UID:-1000}
       USER_GID: ${GID:-1000}
   network_mode: host

@@ -32,7 +32,7 @@ docker compose run --rm dev
 colcon build --symlink-install
 ```
 
-If `stonefish_ros2` fails to build on Lyrical, add `ROS_DISTRO=jazzy` to `docker/.env` and build again.
+The image uses ROS 2 Jazzy, because `stonefish_ros2` does not build on Lyrical yet. To try another distro, set `ROS_DISTRO` in `docker/.env`, run `docker compose down -v` to clear the build volumes, and build again.
 
 ## 4. Graphics (NVIDIA GPU)
 

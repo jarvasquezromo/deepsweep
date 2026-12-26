@@ -17,8 +17,8 @@ Along the way it deals with what makes underwater manipulation hard: no GPS belo
 
 | Part | Choice |
 | --- | --- |
-| Environment | Docker (Ubuntu 26.04 image on any Linux host) |
-| Middleware | ROS 2 Lyrical (Jazzy as fallback) |
+| Environment | Docker (Ubuntu 24.04 image on any Linux host) |
+| Middleware | ROS 2 Jazzy (Lyrical once `stonefish_ros2` supports it) |
 | Simulator | [Stonefish](https://github.com/patrykcieslak/stonefish) + [stonefish_ros2](https://github.com/patrykcieslak/stonefish_ros2) |
 | Vehicle | Girona 500 with arm (first), then a custom design |
 | Detection | YOLO, trained on simulated images + the TrashCan dataset |

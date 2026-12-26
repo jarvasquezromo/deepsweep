@@ -1,8 +1,8 @@
 # DeepSweep development image: ROS 2 + Stonefish + stonefish_ros2.
 #
-# Default distro is Lyrical (Ubuntu 26.04). If stonefish_ros2 does not build on it,
-# rebuild with: docker compose build --build-arg ROS_DISTRO=jazzy
-ARG ROS_DISTRO=lyrical
+# Default distro is Jazzy (Ubuntu 24.04), because stonefish_ros2 does not build on Lyrical yet:
+# it uses ament_target_dependencies and rclcpp::get_logging_directory, which Lyrical removed.
+ARG ROS_DISTRO=jazzy
 FROM ros:${ROS_DISTRO}-ros-base
 
 ARG ROS_DISTRO
