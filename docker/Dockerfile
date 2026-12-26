@@ -29,21 +29,25 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Stonefish (C++ library, installed to /usr/local).
+# Stonefish 1.6 uses std::find_if without including <algorithm>, which newer GCC versions
+# (such as the one in Ubuntu 26.04) reject, so the header is added from the command line.
 RUN git clone https://github.com/patrykcieslak/stonefish.git /tmp/stonefish \
     && if [ -n "${STONEFISH_REF}" ]; then git -C /tmp/stonefish checkout "${STONEFISH_REF}"; fi \
     && cmake -S /tmp/stonefish -B /tmp/stonefish/build -DCMAKE_BUILD_TYPE=Release \
+         -DCMAKE_CXX_FLAGS="-include algorithm" \
     && cmake --build /tmp/stonefish/build -j"$(nproc)" \
     && cmake --install /tmp/stonefish/build \
     && ldconfig \
     && rm -rf /tmp/stonefish
 
 # stonefish_ros2 in an underlay workspace, so the project workspace only holds our code.
+# Its package.xml asks for "pcl", which is not a rosdep key; pcl_conversions brings PCL in.
 RUN mkdir -p ${UNDERLAY_WS}/src \
     && git clone https://github.com/patrykcieslak/stonefish_ros2.git ${UNDERLAY_WS}/src/stonefish_ros2 \
     && if [ -n "${STONEFISH_ROS2_REF}" ]; then git -C ${UNDERLAY_WS}/src/stonefish_ros2 checkout "${STONEFISH_ROS2_REF}"; fi \
     && apt-get update \
     && (rosdep init 2>/dev/null || true) && rosdep update --rosdistro ${ROS_DISTRO} \
-    && rosdep install --from-paths ${UNDERLAY_WS}/src --ignore-src -y --rosdistro ${ROS_DISTRO} \
+    && rosdep install --from-paths ${UNDERLAY_WS}/src --ignore-src -y --skip-keys pcl --rosdistro ${ROS_DISTRO} \
     && rm -rf /var/lib/apt/lists/* \
     && . /opt/ros/${ROS_DISTRO}/setup.sh \
     && cd ${UNDERLAY_WS} && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
