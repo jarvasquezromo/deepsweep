@@ -28,6 +28,9 @@ convention = "pep257"
 [lint.flake8-quotes]
 inline-quotes = "single"  # ROS 2 Python style
 
+[lint.isort]
+force-sort-within-sections = true
+
 [lint.per-file-ignores]
 "**/test/**" = ["D"]
 "**/setup.py" = ["D"]
